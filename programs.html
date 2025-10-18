@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Haftalık Antrenman Takibi</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Tailwind konfigürasyonu
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#EF4444', // Kırmızı
+                        'secondary': '#10B981', // Yeşil
+                        'dark-bg': '#1F2937', // Koyu Arka Plan
+                        'light-card': '#FFFFFF',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Inter fontunu yükle */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        .shadow-custom {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05), 0 0 0 5px rgba(239, 68, 68, 0.1);
+        }
+
+        /* Responsive tablo sütun başlıkları için gizleme/gösterme */
+        @media (max-width: 768px) {
+            .table-header-desktop {
+                display: none;
+            }
+            .table-cell-mobile::before {
+                /* Mobil görünümde başlıkları hücre içeriğinden önce göster */
+                content: attr(data-label);
+                font-weight: 600;
+                color: #4B5563; /* Gri ton */
+                margin-right: 1rem;
+                display: inline-block;
+                width: 100px; /* Label genişliği */
+            }
+            .table-row {
+                display: block;
+                margin-bottom: 1.5rem;
+                padding: 1rem;
+                border: 1px solid #E5E7EB;
+                border-radius: 0.5rem;
+            }
+            .table-cell-mobile {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 1px dashed #E5E7EB;
+                padding: 0.5rem 0;
+            }
+            .table-cell-mobile:last-child {
+                border-bottom: none;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .table-cell-mobile:last-child::before {
+                margin-bottom: 0.5rem;
+            }
+            
+            table {
+                border-collapse: collapse;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .table-row {
+                display: table-row;
+            }
+            .table-cell-mobile {
+                display: table-cell;
+                vertical-align: middle;
+            }
+        }
+
+        /* Toggle Button Styles */
+        .toggle-container {
+            transition: all 0.2s;
+            padding: 4px 8px;
+            border-radius: 1rem;
+        }
+        .bg-secondary {
+            background-color: #10B981; /* Tailwind secondary */
+        }
+        .bg-gray-300 {
+            background-color: #D1D5DB; /* Tailwind gray-300 */
+        }
+        
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-4 sm:p-8 font-sans">
+
+    <div class="max-w-4xl mx-auto">
+        
+        <!-- Başlık Bölümü -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-primary mb-2">Haftalık Antrenman Takibi</h1>
+            <p class="text-xl text-gray-600 font-medium">İlerlemenizi işaretleyin ve kaydedin!</p>
+        </header>
+
+        <!-- Açıklama Kartı -->
+        <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border-t-4 border-primary/50">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-3">Program Hedefleri</h2>
+            <ul class="text-gray-600 space-y-1 list-disc list-inside">
+                <li>Muay Thai tekniklerini geliştirmek.</li>
+                <li>Kardiyo dayanıklılığını artırmak.</li>
+                <li>Aktif ve tam dinlenme ile toparlanmaya odaklanmak.</li>
+            </ul>
+        </div>
+
+        <!-- Antrenman Tablosu -->
+        <div class="bg-white rounded-xl shadow-custom overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-500 hidden md:table">
+                    <!-- Masaüstü Başlık (Desktop Header) -->
+                    <thead class="text-xs text-white uppercase bg-primary table-header-desktop">
+                        <tr>
+                            <th scope="col" class="px-6 py-4 rounded-tl-xl">Gün</th>
+                            <th scope="col" class="px-6 py-4">Odak Alanı</th>
+                            <th scope="col" class="px-6 py-4">Yer</th>
+                            <th scope="col" class="px-6 py-4">Süre</th>
+                            <th scope="col" class="px-6 py-4">Uygulama Detayı</th>
+                            <th scope="col" class="px-6 py-4 rounded-tr-xl">Durum</th>
+                        </tr>
+                    </thead>
+                    <!-- Masaüstü Satırlar (Desktop Rows) - JS ile doldurulacak -->
+                    <tbody id="desktop-table-body">
+                        <tr><td colspan="6" class="text-center py-4 text-gray-500">Yükleniyor...</td></tr>
+                    </tbody>
+                </table>
+
+                <!-- Mobil Görünüm (Sadece MD altı) - JS ile doldurulacak -->
+                <div class="md:hidden p-4 space-y-4" id="mobile-schedule-container">
+                    <div class="text-center py-4 text-gray-500">Yükleniyor...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notlar Bölümü -->
+        <div class="mt-8 p-6 bg-white rounded-xl shadow-lg border-l-4 border-gray-400">
+            <h3 class="text-xl font-semibold text-gray-800 mb-3">Ek Notlar</h3>
+            <ul class="text-gray-600 space-y-2">
+                <li class="flex items-start">
+                    <span class="text-secondary text-lg mr-2 font-bold">&#x2713;</span>
+                    <span>**Ev Antrenmanları:** Direnç oluşturmak ve teknik akıcılığı sağlamak için vücut ağırlığınızı kullanın.</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="text-secondary text-lg mr-2 font-bold">&#x2713;</span>
+                    <span>**Dış Mekan:** Kardiyovasküler sisteminizi farklı yoğunluklarda zorlayarak performansı artırın.</span>
+                </li>
+                <li class="flex items-start">
+                    <span class="text-secondary text-lg mr-2 font-bold">&#x2713;</span>
+                    <span>**Toparlanma (Çarşamba & Pazar):** Yeterli uyku ve dengeli beslenmeye öncelik verin.</span>
+                </li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- Firebase SDK Imports and Script -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // --- GLOBAL VARIABLES (Canvas Environment) ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let app;
+        let db;
+        let auth;
+        let userId = null;
+        const COLLECTION_NAME = 'trainingProgress';
+        const DOCUMENT_ID = 'schedule';
+
+        // --- INITIAL SCHEDULE DATA ---
+        const INITIAL_SCHEDULE_DATA = [
+            { day: "Pazartesi", isComplete: false, focus: "Muay Thai & Teknik", place: "Ev", time: "Yüksek Yoğunluklu MT (60 dk)", details: "Gölge Boksu, Tekme Drilleri, Vücut Ağırlığı Egzersizleri." },
+            { day: "Salı", isComplete: false, focus: "Kardiyo & Yağ Yakımı", place: "Dışarı", time: "Düşük Yoğunluklu Yürüyüş (45-60 dk)", details: "Hızlı tempo, kesintisiz yürüyüş (LISS Kardiyo) ile metabolizmayı hızlandırma." },
+            { day: "Çarşamba", isComplete: false, focus: "Dinlenme / Toparlanma", place: "Ev/Dışarı", time: "Aktif Dinlenme (30 dk)", details: "Hafif Esneme (Evde) ve Rahat Yürüyüş (Dışarıda). Vücudu zorlamadan kan akışını destekleme." },
+            { day: "Perşembe", isComplete: false, focus: "Teknik Tekrar & Core Güç", place: "Ev", time: "Teknik Tekrar + Core Güç (70 dk)", details: "Teknik driller, Clinch (Hayali çalışma), Karın Kasları Egzersizleri (Plank, Mekik çeşitleri)." },
+            { day: "Cuma", isComplete: false, focus: "Patlayıcı Güç (HIIT)", place: "Dışarı", time: "Yüksek Yoğunluklu Yürüyüş (20-25 dk)", details: "Yokuş veya Merdiven Sprinti (HIIT Alternatifi). Kısa, yoğun patlamalarla kardiyo performansı artırma." },
+            { day: "Cumartesi", isComplete: false, focus: "Kardiyo Dayanıklılık", place: "Dışarı", time: "Uzun Süreli Yürüyüş (75-90 dk)", details: "Orta tempoda kesintisiz yürüyüş (Uzun LISS). Genel dayanıklılığı artırma." },
+            { day: "Pazar", isComplete: false, focus: "TAM DİNLENME", place: "—", time: "—", details: "**Tamamen iyileşme ve beslenmeye odaklanın.** Kasların onarımı ve bir sonraki haftaya hazırlanma günü." },
+        ];
+
+
+        // --- FIREBASE INITIALIZATION ---
+        async function initializeFirebase() {
+            if (!firebaseConfig) {
+                console.error("Firebase configuration not found.");
+                renderProgress(INITIAL_SCHEDULE_DATA); // Render static data if no config
+                return;
+            }
+
+            try {
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                setLogLevel('debug');
+
+                // Sign in using custom token or anonymously
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                
+                // Get or generate User ID
+                userId = auth.currentUser?.uid || crypto.randomUUID();
+                console.log("Firebase initialized. User ID:", userId);
+
+                // Start listening for data changes
+                loadRealtimeProgress();
+
+            } catch (error) {
+                console.error("Firebase Initialization Error:", error);
+                renderProgress(INITIAL_SCHEDULE_DATA);
+            }
+        }
+
+        // --- FIREBASE DATA MANAGEMENT ---
+        function getDocRef() {
+            if (!db || !userId) return null;
+            // Private data path: /artifacts/{appId}/users/{userId}/trainingProgress/schedule
+            return doc(db, 'artifacts', appId, 'users', userId, COLLECTION_NAME, DOCUMENT_ID);
+        }
+
+        function loadRealtimeProgress() {
+            const docRef = getDocRef();
+            if (!docRef) {
+                console.warn("Firestore document reference not available.");
+                return;
+            }
+
+            // Real-time listener for progress updates
+            onSnapshot(docRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    // Merge saved data with initial structure to ensure consistency
+                    const currentSchedule = INITIAL_SCHEDULE_DATA.map(initialItem => {
+                        const savedItem = data.schedule.find(s => s.day === initialItem.day);
+                        return savedItem ? { ...initialItem, isComplete: savedItem.isComplete } : initialItem;
+                    });
+                    renderProgress(currentSchedule);
+                } else {
+                    console.log("No data found for user. Displaying initial schedule.");
+                    renderProgress(INITIAL_SCHEDULE_DATA);
+                }
+            }, (error) => {
+                console.error("Error listening to Firestore:", error);
+            });
+        }
+
+        async function saveProgress(dayName, isComplete) {
+            const docRef = getDocRef();
+            if (!docRef) return;
+
+            try {
+                // Get current state to update only the changed day
+                const docSnap = await getDoc(docRef);
+                let currentSchedule = docSnap.exists() ? docSnap.data().schedule : INITIAL_SCHEDULE_DATA;
+
+                const index = currentSchedule.findIndex(item => item.day === dayName);
+                if (index !== -1) {
+                    // Update only the completion status
+                    currentSchedule[index].isComplete = isComplete;
+                } else {
+                    // If the day doesn't exist in the current schedule array, find it in the initial data and add it
+                    const initialItem = INITIAL_SCHEDULE_DATA.find(item => item.day === dayName);
+                    if (initialItem) {
+                        currentSchedule.push({ ...initialItem, isComplete: isComplete });
+                    }
+                }
+
+                // Use setDoc with merge:true to update the document (or create if it doesn't exist)
+                await setDoc(docRef, { schedule: currentSchedule }, { merge: true });
+                console.log("Progress saved successfully for", dayName);
+            } catch (error) {
+                console.error("Error saving progress:", error);
+            }
+        }
+
+        // --- UI RENDERING & INTERACTION ---
+
+        // Helper function to create the interactive toggle button
+        function createCompletionToggle(dayName, isComplete, isRestDay) {
+            const checkboxClass = isComplete ? 'bg-secondary' : 'bg-gray-300';
+            const indicatorClass = isComplete ? 'translate-x-full' : 'translate-x-0';
+            
+            if (isRestDay) {
+                return `<span class="inline-flex items-center text-primary font-semibold text-sm">Zorunlu Dinlenme</span>`;
+            }
+
+            return `
+                <div data-day="${dayName}" data-complete="${isComplete}" 
+                     class="flex items-center space-x-2 toggle-container cursor-pointer" onclick="window.handleToggle(this, '${dayName}')">
+                    <span class="text-sm font-medium text-gray-700 select-none">${isComplete ? 'Tamamlandı' : 'Beklemede'}</span>
+                    <div class="relative inline-block w-10 h-6 transition duration-200 ease-linear rounded-full ${checkboxClass} shadow-md">
+                        <div class="absolute left-0 top-0 w-6 h-6 bg-white rounded-full transition duration-100 ease-in-out transform ${indicatorClass} shadow-lg border border-gray-200"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Main rendering function to update the UI based on data
+        function renderProgress(scheduleData) {
+            const desktopTableBody = document.getElementById('desktop-table-body');
+            const mobileContainer = document.getElementById('mobile-schedule-container');
+
+            if (!desktopTableBody || !mobileContainer) return;
+
+            desktopTableBody.innerHTML = '';
+            mobileContainer.innerHTML = '';
+
+            scheduleData.forEach((item) => {
+                const isRestDay = item.day === 'Çarşamba' || item.day === 'Pazar';
+                const dayClass = item.isComplete ? 'bg-secondary/10' : (item.day === 'Pazar' ? 'bg-primary/10' : (item.day === 'Çarşamba' ? 'bg-gray-100' : 'bg-white'));
+                const dayTextColor = item.isComplete ? 'text-secondary-700' : (item.day === 'Pazar' ? 'text-primary' : 'text-gray-900');
+                const focusTextColor = item.day === 'Çarşamba' ? 'text-secondary' : dayTextColor;
+                const completionToggle = createCompletionToggle(item.day, item.isComplete, isRestDay);
+
+                // --- Desktop Row (MD up) ---
+                const desktopRow = `
+                    <tr class="border-b hover:bg-gray-50/70 table-row ${dayClass}" data-day="${item.day}">
+                        <th scope="row" class="px-6 py-4 font-bold ${dayTextColor} whitespace-nowrap table-cell-mobile" data-label="Gün">${item.day}</th>
+                        <td class="px-6 py-4 table-cell-mobile ${focusTextColor}" data-label="Odak Alanı">${item.focus}</td>
+                        <td class="px-6 py-4 table-cell-mobile" data-label="Yer">${item.place}</td>
+                        <td class="px-6 py-4 table-cell-mobile" data-label="Süre">${item.time}</td>
+                        <td class="px-6 py-4 text-gray-700 table-cell-mobile" data-label="Uygulama Detayı">${item.details}</td>
+                        <td class="px-6 py-4 table-cell-mobile" data-label="Durum">${completionToggle}</td>
+                    </tr>
+                `;
+                desktopTableBody.insertAdjacentHTML('beforeend', desktopRow);
+
+                // --- Mobile Card (MD down) ---
+                const mobileCard = `
+                    <div class="p-4 rounded-lg shadow border border-gray-200 table-row ${dayClass}">
+                        <div class="table-cell-mobile border-b border-gray-200 pb-2 mb-2">
+                            <span class="font-bold text-xl ${dayTextColor}">${item.day}</span>
+                            <span class="text-sm font-semibold ${focusTextColor}">${item.focus}</span>
+                        </div>
+                        <div class="table-cell-mobile" data-label="Yer"><span>${item.place}</span></div>
+                        <div class="table-cell-mobile" data-label="Süre"><span>${item.time}</span></div>
+                        <div class="table-cell-mobile" data-label="Uygulama Detayı" style="justify-content: flex-start; flex-direction: column; align-items: flex-start;">
+                            <span class="font-semibold text-gray-700 mb-1">Uygulama Detayı:</span>
+                            <span class="text-gray-600">${item.details}</span>
+                        </div>
+                        <div class="table-cell-mobile mt-2" data-label="Durum">
+                            <span class="font-semibold text-gray-700">Durum:</span>
+                            ${completionToggle}
+                        </div>
+                    </div>
+                `;
+                mobileContainer.insertAdjacentHTML('beforeend', mobileCard);
+            });
+        }
+        
+        // Interaction handler (attached to window for direct access from inline onclick)
+        window.handleToggle = function(toggleElement, dayName) {
+            // Check for rest days
+            if (dayName === 'Çarşamba' || dayName === 'Pazar') {
+                return;
+            }
+
+            const currentComplete = toggleElement.getAttribute('data-complete') === 'true';
+            const newComplete = !currentComplete;
+
+            // Immediately save the new state to Firestore
+            saveProgress(dayName, newComplete);
+            
+            // Note: The UI update is handled automatically by the onSnapshot listener after Firestore confirms the write.
+        }
+        
+        // Initialize Firebase when the window loads
+        window.onload = initializeFirebase;
+    </script>
+</body>
+</html>
